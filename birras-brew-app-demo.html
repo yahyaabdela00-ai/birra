@@ -1,0 +1,2385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Birra's Brew — Ethiopia's First Café Super App</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #0D0803;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 40px 20px 60px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* HEADER */
+.page-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.brand-icon {
+  width: 48px;
+  height: 48px;
+  background: rgba(180,100,20,0.25);
+  border: 1px solid rgba(180,100,20,0.5);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+.brand-name {
+  font-family: 'Playfair Display', serif;
+  color: #F5E6C0;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+.brand-tagline {
+  color: rgba(200,170,110,0.6);
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.demo-badge {
+  display: inline-block;
+  margin-top: 10px;
+  background: rgba(180,100,20,0.2);
+  border: 1px solid rgba(180,100,20,0.4);
+  border-radius: 20px;
+  padding: 5px 14px;
+  color: #D4A860;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+/* PHONE SHELL */
+.phone-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.phone {
+  width: 375px;
+  height: 750px;
+  background: #1A1008;
+  border-radius: 44px;
+  border: 2px solid #3A2A10;
+  overflow: hidden;
+  position: relative;
+  box-shadow:
+    0 0 0 8px #0D0803,
+    0 0 0 10px #2A1A08,
+    0 48px 96px rgba(0,0,0,0.7);
+}
+
+/* NOTCH */
+.notch {
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 120px; height: 30px;
+  background: #1A1008;
+  border-radius: 0 0 18px 18px;
+  z-index: 100;
+}
+
+.screen {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.page {
+  display: none;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  animation: fadeIn 0.25s ease;
+}
+.page.active { display: flex; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* === STEAM ANIMATION === */
+@keyframes steamRise {
+  0%   { opacity: 0; transform: translateY(0) scaleX(1); }
+  30%  { opacity: 0.6; }
+  70%  { opacity: 0.3; transform: translateY(-22px) scaleX(1.4); }
+  100% { opacity: 0; transform: translateY(-36px) scaleX(0.8); }
+}
+.steam-line {
+  position: absolute;
+  width: 3px;
+  border-radius: 4px;
+  background: rgba(220,180,120,0.5);
+  animation: steamRise 2.2s ease-in-out infinite;
+}
+
+/* === FLOAT ANIMATION (cup) === */
+@keyframes floatCup {
+  0%,100% { transform: translateY(0px) rotate(-2deg); }
+  50%      { transform: translateY(-8px) rotate(2deg); }
+}
+.cup-svg { animation: floatCup 4s ease-in-out infinite; }
+
+/* === GLOW PULSE (hero badge) === */
+@keyframes glowPulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(245,201,106,0); }
+  50%      { box-shadow: 0 0 12px 3px rgba(245,201,106,0.25); }
+}
+.hero-badge { animation: glowPulse 3s ease-in-out infinite; }
+
+/* === SHIMMER (featured cards) === */
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+.featured-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: linear-gradient(105deg, transparent 40%, rgba(245,201,106,0.06) 50%, transparent 60%);
+  background-size: 200% auto;
+  animation: shimmer 3.5s linear infinite;
+  pointer-events: none;
+}
+.featured-card { position: relative; overflow: hidden; }
+
+/* === PROGRESS BAR FILL === */
+@keyframes fillBar {
+  from { width: 0%; }
+  to   { width: 83%; }
+}
+.prog-fill { animation: fillBar 1.4s cubic-bezier(0.4,0,0.2,1) forwards; }
+
+/* === POINTS NUMBER COUNT === */
+@keyframes countUp {
+  from { opacity: 0; transform: scale(0.8); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.pts-num { animation: countUp 0.6s cubic-bezier(0.34,1.56,0.64,1) both; }
+
+/* === DRIVER PIN SCOOTER PATH === */
+@keyframes driverMove {
+  0%   { left: 28px;  top: 195px; }
+  20%  { left: 28px;  top: 145px; }
+  40%  { left: 145px; top: 145px; }
+  60%  { left: 145px; top: 65px;  }
+  80%  { left: 240px; top: 65px;  }
+  100% { left: 240px; top: 45px;  }
+}
+.driver-pin {
+  position: absolute !important;
+  animation: driverMove 8s cubic-bezier(0.4,0,0.6,1) infinite alternate !important;
+  left: 28px; top: 195px;
+}
+
+/* === SCOOTER WOBBLE === */
+@keyframes scooterWobble {
+  0%,100% { transform: rotate(-3deg); }
+  50%      { transform: rotate(3deg); }
+}
+.driver-icon { animation: scooterWobble 0.6s ease-in-out infinite; }
+
+/* === ETA PULSE === */
+@keyframes etaPulse {
+  0%,100% { opacity: 1; }
+  50%      { opacity: 0.7; }
+}
+.eta-pill { animation: etaPulse 1.8s ease-in-out infinite; }
+
+/* === STEP DOT ACTIVE PING === */
+@keyframes ping {
+  0%   { box-shadow: 0 0 0 0 rgba(139,69,19,0.5); }
+  70%  { box-shadow: 0 0 0 8px rgba(139,69,19,0); }
+  100% { box-shadow: 0 0 0 0 rgba(139,69,19,0); }
+}
+.step-dot.active { animation: ping 1.5s ease-out infinite; }
+
+/* === ROUTE DASH ANIMATION === */
+@keyframes dashFlow {
+  from { stroke-dashoffset: 100; }
+  to   { stroke-dashoffset: 0; }
+}
+.ride-route path {
+  stroke-dasharray: 6 4;
+  animation: dashFlow 1.2s linear infinite;
+}
+
+/* === FLOATING PARTICLES === */
+@keyframes particleFloat {
+  0%   { transform: translateY(0) translateX(0) scale(1); opacity: 0.5; }
+  50%  { opacity: 0.9; }
+  100% { transform: translateY(-60px) translateX(var(--dx)) scale(0.5); opacity: 0; }
+}
+.particle {
+  position: absolute;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: rgba(245,201,106,0.6);
+  animation: particleFloat var(--dur) ease-in infinite;
+  animation-delay: var(--delay);
+}
+
+/* === QA CARD HOVER LIFT === */
+.qa-card { transition: background 0.2s, transform 0.2s, box-shadow 0.2s; }
+.qa-card:hover { transform: scale(1.04) translateY(-2px); }
+
+/* === NAV ICON BOUNCE ON ACTIVE === */
+@keyframes navPop {
+  0%,100% { transform: scale(1); }
+  40%      { transform: scale(1.3); }
+}
+.nav-item.active .nav-icon { animation: navPop 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+
+/* === REWARD CARD UNLOCK PULSE === */
+@keyframes unlockGlow {
+  0%,100% { border-color: rgba(139,69,19,0.35); }
+  50%      { border-color: rgba(139,69,19,0.7); }
+}
+.reward-unlocked { animation: unlockGlow 2.5s ease-in-out infinite; }
+
+/* === COLLAB BANNER DOT BLINK === */
+@keyframes dotBlink {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.4; transform: scale(0.7); }
+}
+.collab-dot { animation: dotBlink 1.4s ease-in-out infinite; }
+.ride-logo-dot { animation: dotBlink 1.4s ease-in-out infinite; }
+
+/* === BRAND ICON SPIN ON LOAD === */
+@keyframes iconSpin {
+  from { transform: rotateY(0deg); }
+  to   { transform: rotateY(360deg); }
+}
+.brand-icon { animation: iconSpin 6s linear infinite; }
+
+/* === ONLINE DOT === */
+@keyframes onlinePing {
+  0%,100% { box-shadow: 0 0 0 0 rgba(76,175,80,0.6); }
+  50%      { box-shadow: 0 0 0 5px rgba(76,175,80,0); }
+}
+.online-dot { animation: onlinePing 1.8s ease-out infinite; }
+
+/* === ADD BUTTON POP === */
+@keyframes btnPop {
+  0%  { transform: scale(1); }
+  50% { transform: scale(0.85); }
+  100%{ transform: scale(1); }
+}
+.add-btn:active { animation: btnPop 0.2s ease; }
+
+/* === STAGGERED HERO CONTENT === */
+.hero-greeting { animation: fadeIn 0.5s ease both; animation-delay: 0.1s; }
+.hero-name     { animation: fadeIn 0.5s ease both; animation-delay: 0.25s; }
+.hero-badge    { animation: fadeIn 0.5s ease both, glowPulse 3s ease-in-out 0.75s infinite; animation-delay: 0.4s, 0.75s; }
+
+/* === CART ITEM SLIDE IN === */
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.cart-item { animation: slideIn 0.25s ease both; }
+
+/* === PAGE TRANSITIONS === */
+@keyframes pageFadeIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes pageFadeOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to   { opacity: 0; transform: translateY(-6px) scale(0.99); }
+}
+
+/* STATUS BAR */
+.status-bar {
+  background: transparent;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 24px 4px;
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 10;
+}
+.status-bar span { color: rgba(255,255,255,0.9); font-size: 11px; font-weight: 500; }
+
+/* ===========================
+   HOME PAGE
+   =========================== */
+#page-home { background: #1A1008; }
+
+.home-hero {
+  position: relative;
+  height: 290px;
+  background: linear-gradient(160deg, #3D1F00 0%, #1A1008 100%);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.home-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 80% 35%, rgba(180,100,20,0.3) 0%, transparent 60%);
+}
+.hero-content {
+  position: absolute;
+  bottom: 22px;
+  left: 22px;
+  right: 22px;
+}
+.hero-greeting {
+  color: rgba(255,200,100,0.75);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.hero-name {
+  font-family: 'Playfair Display', serif;
+  color: #F5E6C0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 14px;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(180,100,20,0.3);
+  border: 1px solid rgba(180,100,20,0.5);
+  border-radius: 20px;
+  padding: 6px 14px;
+  color: #F5C96A;
+  font-size: 12px;
+}
+
+.cup-svg {
+  position: absolute;
+  top: 24px;
+  right: 22px;
+  width: 90px;
+  height: 90px;
+  opacity: 0.95;
+}
+
+.home-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px;
+  scrollbar-width: none;
+}
+.home-scroll::-webkit-scrollbar { display: none; }
+
+.section-label {
+  color: rgba(200,160,80,0.85);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.quick-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.qa-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 18px;
+  padding: 16px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+.qa-card:hover { background: rgba(255,255,255,0.09); transform: scale(1.02); }
+.qa-icon {
+  width: 38px; height: 38px;
+  border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 9px;
+  font-size: 17px;
+}
+.qa-icon.amber { background: rgba(180,100,20,0.3); }
+.qa-icon.green { background: rgba(30,120,70,0.3); }
+.qa-icon.blue  { background: rgba(30,80,160,0.25); }
+.qa-icon.rose  { background: rgba(160,40,80,0.3); }
+.qa-label { color: #F5E6C0; font-size: 13px; font-weight: 500; }
+.qa-sub   { color: rgba(200,170,110,0.55); font-size: 11px; margin-top: 2px; }
+
+.featured-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 10px;
+}
+.featured-top {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 6px;
+}
+.featured-name {
+  font-family: 'Playfair Display', serif;
+  color: #F5E6C0; font-size: 16px; font-weight: 700;
+}
+.featured-price { color: #F5C96A; font-weight: 500; font-size: 15px; }
+.featured-desc { color: rgba(200,170,110,0.6); font-size: 12px; margin-bottom: 12px; }
+.tag {
+  display: inline-block;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 11px;
+  margin-right: 6px;
+}
+.tag.gold { background: rgba(180,100,20,0.2); border: 1px solid rgba(180,100,20,0.3); color: #D4A860; }
+.tag.green { background: rgba(30,120,70,0.2); border: 1px solid rgba(30,120,70,0.3); color: #6DC995; }
+
+/* ===========================
+   MENU PAGE
+   =========================== */
+#page-menu { background: #F7F2EA; }
+
+.menu-header {
+  background: #1A1008;
+  padding: 38px 22px 16px;
+  flex-shrink: 0;
+}
+.menu-header h2 {
+  font-family: 'Playfair Display', serif;
+  color: #F5E6C0; font-size: 24px; font-weight: 700;
+}
+.menu-header p { color: rgba(200,170,110,0.65); font-size: 12px; margin-top: 3px; }
+
+.menu-cats {
+  display: flex; gap: 8px;
+  padding: 12px 16px;
+  overflow-x: auto;
+  background: #F7F2EA;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+.menu-cats::-webkit-scrollbar { display: none; }
+.cat-btn {
+  flex-shrink: 0;
+  padding: 7px 16px;
+  border-radius: 20px;
+  font-size: 12px; font-weight: 500;
+  border: none; cursor: pointer;
+  background: rgba(0,0,0,0.07);
+  color: #5A3A10;
+  font-family: 'DM Sans', sans-serif;
+  transition: background 0.2s;
+}
+.cat-btn.active { background: #8B4513; color: #F5E6C0; }
+
+.menu-items {
+  flex: 1; overflow-y: auto;
+  padding: 4px 16px 16px;
+  scrollbar-width: none;
+}
+.menu-items::-webkit-scrollbar { display: none; }
+
+.menu-item {
+  display: flex; align-items: center; gap: 13px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 13px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  border: 1px solid rgba(0,0,0,0.06);
+  transition: box-shadow 0.2s;
+}
+.menu-item:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+
+.item-img {
+  width: 58px; height: 58px;
+  border-radius: 12px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  background: #F5EDD8;
+}
+.item-info { flex: 1; }
+.item-name { font-size: 14px; font-weight: 500; color: #1A1008; }
+.item-desc { font-size: 11px; color: #8B7355; margin-top: 2px; }
+.item-price { font-size: 14px; font-weight: 500; color: #8B4513; margin-top: 4px; }
+
+.add-btn {
+  width: 30px; height: 30px;
+  border-radius: 9px;
+  background: #8B4513; color: #fff;
+  border: none; font-size: 20px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  line-height: 1;
+  transition: transform 0.1s;
+  flex-shrink: 0;
+}
+.add-btn:active { transform: scale(0.9); }
+
+/* ===========================
+   ORDER PAGE
+   =========================== */
+#page-order { background: #F7F2EA; }
+
+.order-header {
+  background: #1A1008;
+  padding: 38px 22px 16px;
+  flex-shrink: 0;
+}
+.order-header h2 {
+  font-family: 'Playfair Display', serif;
+  color: #F5E6C0; font-size: 24px; font-weight: 700;
+}
+
+.order-body {
+  flex: 1; overflow-y: auto;
+  padding: 16px;
+  scrollbar-width: none;
+}
+.order-body::-webkit-scrollbar { display: none; }
+
+.delivery-toggle {
+  display: flex;
+  background: rgba(0,0,0,0.07);
+  border-radius: 14px;
+  padding: 3px;
+  margin-bottom: 16px;
+}
+.dtoggle-btn {
+  flex: 1; padding: 9px;
+  border: none; border-radius: 12px;
+  font-size: 13px; font-weight: 500;
+  cursor: pointer;
+  background: transparent; color: #8B7355;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.2s;
+}
+.dtoggle-btn.active { background: #8B4513; color: #fff; }
+
+.order-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 15px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(0,0,0,0.06);
+}
+.order-card-label {
+  font-size: 10px; color: #8B7355; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1.5px;
+  margin-bottom: 10px;
+}
+.cart-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+.cart-item:last-child { border-bottom: none; }
+.cart-item-name { font-size: 13px; color: #1A1008; }
+.cart-item-qty  { font-size: 11px; color: #8B7355; }
+.cart-item-price { font-size: 13px; font-weight: 500; color: #8B4513; }
+
+.total-row {
+  display: flex; justify-content: space-between;
+  margin-top: 10px; padding-top: 10px;
+  border-top: 1px solid rgba(0,0,0,0.08);
+}
+.total-label { font-size: 13px; color: #5A3A10; font-weight: 500; }
+.total-val   { font-size: 18px; font-weight: 700; color: #1A1008; }
+
+.addr-row { display: flex; align-items: center; gap: 10px; }
+.addr-text { font-size: 13px; color: #1A1008; }
+.addr-sub  { font-size: 11px; color: #8B7355; margin-top: 2px; }
+
+/* Delivery location input */
+.addr-mode-toggle {
+  display: flex;
+  background: rgba(0,0,0,0.05);
+  border-radius: 10px;
+  padding: 3px;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+.addr-mode-btn {
+  flex: 1; padding: 7px;
+  border: none; border-radius: 8px;
+  font-size: 11px; font-weight: 500;
+  cursor: pointer;
+  background: transparent; color: #8B7355;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+.addr-mode-btn.active { background: #8B4513; color: #fff; }
+
+.addr-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgba(0,0,0,0.1);
+  border-radius: 10px;
+  font-size: 13px;
+  font-family: 'DM Sans', sans-serif;
+  color: #1A1008;
+  background: #FAF6EE;
+  outline: none;
+  transition: border 0.2s;
+}
+.addr-input:focus { border-color: #8B4513; }
+.addr-input::placeholder { color: #B8A890; }
+
+.addr-hint {
+  font-size: 10px; color: #8B7355;
+  margin-top: 6px; display: flex; align-items: center; gap: 5px;
+}
+
+/* Map pin UI */
+.map-pin-box {
+  position: relative;
+  height: 150px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #E8DCC4 0%, #D4C199 50%, #C9B580 100%);
+  margin-top: 4px;
+  cursor: crosshair;
+  border: 1px solid rgba(0,0,0,0.08);
+}
+.map-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(139,69,19,0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139,69,19,0.12) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.map-road {
+  position: absolute;
+  background: rgba(255,255,255,0.55);
+}
+.map-road-h { left: 0; right: 0; height: 10px; top: 55%; }
+.map-road-v { top: 0; bottom: 0; width: 10px; left: 40%; }
+.map-road-d {
+  width: 160%; height: 8px; top: 25%; left: -20%;
+  transform: rotate(-18deg); background: rgba(255,255,255,0.4);
+}
+.map-park {
+  position: absolute;
+  background: rgba(100,140,60,0.35);
+  border-radius: 8px;
+}
+.map-park-1 { width: 38px; height: 30px; top: 8px; left: 10px; }
+.map-park-2 { width: 28px; height: 28px; bottom: 12px; right: 18px; }
+.map-label {
+  position: absolute;
+  font-size: 8px;
+  color: rgba(90,58,16,0.65);
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+.map-pin-marker {
+  position: absolute;
+  width: 28px; height: 28px;
+  transform: translate(-50%, -100%);
+  z-index: 3;
+  pointer-events: none;
+  animation: pinDrop 0.3s ease;
+}
+@keyframes pinDrop {
+  0%   { transform: translate(-50%, -130%); opacity: 0; }
+  60%  { transform: translate(-50%, -95%);  opacity: 1; }
+  100% { transform: translate(-50%, -100%); }
+}
+.map-pin-marker::before {
+  content: '📍';
+  font-size: 26px;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3));
+}
+.map-pulse {
+  position: absolute;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: rgba(139,69,19,0.3);
+  transform: translate(-50%, -50%);
+  animation: pulse 1.8s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+@keyframes pulse {
+  0%   { transform: translate(-50%, -50%) scale(1);   opacity: 0.6; }
+  100% { transform: translate(-50%, -50%) scale(3.5); opacity: 0; }
+}
+.gps-btn {
+  position: absolute;
+  bottom: 8px; right: 8px;
+  background: #fff;
+  border: 1px solid rgba(0,0,0,0.1);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 11px; font-weight: 500;
+  color: #8B4513;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  display: flex; align-items: center; gap: 5px;
+  z-index: 4;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+.gps-btn:active { transform: scale(0.95); }
+
+.saved-addr {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.saved-chip {
+  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  background: rgba(139,69,19,0.08);
+  color: #8B4513;
+  border: 1px solid rgba(139,69,19,0.15);
+  cursor: pointer;
+  transition: all 0.15s;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.saved-chip:hover { background: rgba(139,69,19,0.15); }
+.saved-chip.active { background: #8B4513; color: #fff; border-color: #8B4513; }
+
+.loyalty-earn-card {
+  background: rgba(139,69,19,0.06);
+  border: 1px solid rgba(139,69,19,0.2);
+  border-radius: 16px;
+  padding: 13px;
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 10px;
+}
+.earn-pts { font-size: 13px; color: #1A1008; font-weight: 500; }
+.earn-sub  { font-size: 11px; color: #8B7355; }
+
+.cta-btn {
+  display: block; width: 100%;
+  padding: 15px;
+  background: #8B4513; color: #F5E6C0;
+  border: none; border-radius: 16px;
+  font-size: 15px; font-weight: 500;
+  cursor: pointer; text-align: center;
+  font-family: 'DM Sans', sans-serif;
+  transition: opacity 0.2s, transform 0.1s;
+}
+.cta-btn:hover { opacity: 0.92; }
+.cta-btn:active { transform: scale(0.98); }
+
+/* ===========================
+   LOYALTY PAGE
+   =========================== */
+#page-loyalty { background: #F7F2EA; }
+
+.loyalty-hero {
+  background: linear-gradient(160deg, #3D1F00, #1A1008);
+  padding: 38px 22px 24px;
+  flex-shrink: 0;
+}
+.loyalty-hero h2 {
+  font-family: 'Playfair Display', serif;
+  color: #F5E6C0; font-size: 24px; font-weight: 700;
+  margin-bottom: 18px;
+}
+.points-card {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 20px;
+  padding: 20px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.pts-num {
+  font-family: 'Playfair Display', serif;
+  color: #F5C96A; font-size: 44px; font-weight: 700; line-height: 1;
+}
+.pts-label { color: rgba(200,170,110,0.65); font-size: 12px; margin-top: 5px; }
+.tier-badge {
+  display: inline-block;
+  background: rgba(180,100,20,0.4);
+  border: 1px solid rgba(180,100,20,0.6);
+  border-radius: 20px;
+  padding: 5px 14px;
+  color: #F5C96A; font-size: 12px; font-weight: 500;
+  margin-bottom: 6px;
+}
+.tier-next { color: rgba(200,170,110,0.6); font-size: 11px; text-align: right; }
+
+.loyalty-body {
+  flex: 1; overflow-y: auto;
+  padding: 16px;
+  scrollbar-width: none;
+}
+.loyalty-body::-webkit-scrollbar { display: none; }
+
+.progress-wrap {
+  background: #fff;
+  border-radius: 16px;
+  padding: 15px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(0,0,0,0.06);
+}
+.prog-top { display: flex; justify-content: space-between; margin-bottom: 10px; }
+.prog-label { font-size: 12px; color: #5A3A10; font-weight: 500; }
+.prog-val   { font-size: 12px; color: #8B7355; }
+.prog-bar   { height: 7px; background: #EDE0CC; border-radius: 4px; overflow: hidden; }
+.prog-fill  { height: 100%; background: #8B4513; border-radius: 4px;
+              transition: width 1s ease; }
+
+.rewards-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px; margin-bottom: 16px;
+}
+.reward-card {
+  background: #fff;
+  border-radius: 16px; padding: 15px;
+  border: 1px solid rgba(0,0,0,0.06);
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.reward-card:hover { transform: scale(1.02); }
+.reward-icon { font-size: 26px; margin-bottom: 7px; }
+.reward-name { font-size: 12px; font-weight: 500; color: #1A1008; }
+.reward-pts  { font-size: 11px; color: #8B4513; margin-top: 4px; }
+.reward-unlocked { border-color: rgba(139,69,19,0.35); background: rgba(139,69,19,0.04); }
+.reward-locked { opacity: 0.55; }
+
+.tx-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+.tx-row:last-child { border-bottom: none; }
+.tx-desc { font-size: 13px; color: #1A1008; }
+.tx-date { font-size: 11px; color: #8B7355; }
+.tx-pts  { font-size: 13px; font-weight: 500; }
+.tx-pts.earn   { color: #2A7A40; }
+.tx-pts.redeem { color: #8B4513; }
+
+/* ===========================
+   CHAT PAGE
+   =========================== */
+#page-chat { background: #F7F2EA; }
+
+.chat-header {
+  background: #1A1008;
+  padding: 38px 18px 15px;
+  display: flex; align-items: center; gap: 12px;
+  flex-shrink: 0;
+}
+.chat-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(180,100,20,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.chat-header h3 {
+  font-family: 'Playfair Display', serif;
+  color: #F5E6C0; font-size: 16px;
+}
+.chat-header p { color: rgba(200,170,110,0.65); font-size: 11px; margin-top: 2px; }
+.online-dot {
+  width: 7px; height: 7px; background: #4CAF50;
+  border-radius: 50%; display: inline-block; margin-right: 5px;
+}
+.powered {
+  margin-left: auto;
+  text-align: right;
+  flex-shrink: 0;
+}
+.powered span {
+  display: block;
+  font-size: 9px;
+  color: rgba(200,170,110,0.4);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.powered strong {
+  display: block;
+  color: rgba(200,170,110,0.7);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.chat-msgs {
+  flex: 1; overflow-y: auto;
+  padding: 14px 14px 8px;
+  display: flex; flex-direction: column;
+  gap: 10px;
+  scrollbar-width: none;
+}
+.chat-msgs::-webkit-scrollbar { display: none; }
+
+.msg { max-width: 80%; }
+.msg.bot  { align-self: flex-start; }
+.msg.user { align-self: flex-end; }
+
+.msg-bubble {
+  padding: 11px 14px;
+  border-radius: 20px;
+  font-size: 13px; line-height: 1.55;
+}
+.msg.bot  .msg-bubble { background: #fff; color: #1A1008; border-bottom-left-radius: 4px; }
+.msg.user .msg-bubble { background: #8B4513; color: #F5E6C0; border-bottom-right-radius: 4px; }
+.msg-time { font-size: 10px; color: #8B7355; margin-top: 4px; padding: 0 4px; }
+.msg.user .msg-time { text-align: right; }
+
+.typing .msg-bubble { padding: 13px 14px; }
+.typing-dots { display: flex; gap: 4px; align-items: center; }
+.typing-dots span {
+  width: 6px; height: 6px; background: #8B7355; border-radius: 50%;
+  animation: bounce 1s infinite;
+}
+.typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes bounce {
+  0%,80%,100% { transform: scale(0.8); opacity: 0.5; }
+  40% { transform: scale(1.2); opacity: 1; }
+}
+
+.quick-replies {
+  display: flex; gap: 7px;
+  padding: 0 14px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+.quick-replies::-webkit-scrollbar { display: none; }
+.qr-chip {
+  flex-shrink: 0;
+  padding: 8px 13px;
+  background: #fff;
+  border: 1px solid rgba(139,69,19,0.3);
+  border-radius: 20px;
+  color: #8B4513; font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.qr-chip:hover { background: rgba(139,69,19,0.07); }
+
+.chat-input-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px;
+  background: #fff;
+  border-top: 1px solid rgba(0,0,0,0.08);
+  flex-shrink: 0;
+}
+.chat-inp {
+  flex: 1;
+  border: 1px solid rgba(0,0,0,0.12);
+  border-radius: 22px;
+  padding: 9px 15px;
+  font-size: 13px;
+  font-family: 'DM Sans', sans-serif;
+  outline: none;
+  color: #1A1008;
+  background: #F7F2EA;
+}
+.chat-inp:focus { border-color: rgba(139,69,19,0.4); }
+.send-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: #8B4513; border: none;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 14px; color: #fff; flex-shrink: 0;
+  transition: opacity 0.2s;
+}
+.send-btn:hover { opacity: 0.85; }
+
+/* ===========================
+   RESERVATIONS PAGE
+   =========================== */
+#page-reserve { background: #F7F2EA; }
+
+.reserve-header {
+  background: #1A1008;
+  padding: 38px 22px 16px;
+  flex-shrink: 0;
+}
+.reserve-header h2 {
+  font-family: 'Playfair Display', serif;
+  color: #F5E6C0; font-size: 24px; font-weight: 700;
+}
+.reserve-header p { color: rgba(200,170,110,0.65); font-size: 12px; margin-top: 3px; }
+
+.reserve-body {
+  flex: 1; overflow-y: auto;
+  padding: 16px;
+  scrollbar-width: none;
+}
+.reserve-body::-webkit-scrollbar { display: none; }
+
+.field-group {
+  background: #fff;
+  border-radius: 16px; padding: 15px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(0,0,0,0.06);
+}
+.field-lbl {
+  font-size: 10px; color: #8B7355; font-weight: 500;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.date-slots {
+  display: flex; gap: 8px;
+  overflow-x: auto; scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.date-slots::-webkit-scrollbar { display: none; }
+.date-slot {
+  flex-shrink: 0; width: 54px;
+  padding: 9px 4px;
+  border: 1px solid rgba(0,0,0,0.1);
+  border-radius: 12px;
+  text-align: center; cursor: pointer;
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.2s;
+}
+.date-slot:hover { border-color: rgba(139,69,19,0.4); }
+.date-slot.sel { background: #8B4513; border-color: #8B4513; }
+.date-day { font-size: 10px; color: #8B7355; }
+.date-num { font-size: 17px; font-weight: 500; color: #1A1008; }
+.date-slot.sel .date-day { color: rgba(245,230,192,0.75); }
+.date-slot.sel .date-num { color: #F5E6C0; }
+
+.time-slots {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+.time-slot {
+  padding: 9px 4px;
+  border: 1px solid rgba(0,0,0,0.1);
+  border-radius: 12px;
+  text-align: center; font-size: 12px; color: #1A1008;
+  cursor: pointer; background: transparent;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.2s;
+}
+.time-slot:hover:not(.unavail) { border-color: rgba(139,69,19,0.4); }
+.time-slot.sel { background: #8B4513; border-color: #8B4513; color: #F5E6C0; }
+.time-slot.unavail { opacity: 0.3; cursor: default; }
+
+.guests-row { display: flex; align-items: center; justify-content: space-between; }
+.guests-label { font-size: 13px; color: #1A1008; }
+.guests-ctrl { display: flex; align-items: center; gap: 14px; }
+.g-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid rgba(0,0,0,0.15);
+  background: transparent; font-size: 20px;
+  cursor: pointer; color: #8B4513;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Sans', sans-serif; line-height: 1;
+  transition: background 0.15s;
+}
+.g-btn:hover { background: rgba(139,69,19,0.08); }
+.g-num { font-size: 18px; font-weight: 500; color: #1A1008; min-width: 22px; text-align: center; }
+
+/* ===========================
+   BOTTOM NAV
+   =========================== */
+.bottom-nav {
+  display: flex;
+  background: #1A1008;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  padding: 10px 0 20px;
+  flex-shrink: 0;
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 3px;
+  cursor: pointer; padding: 4px 0;
+  transition: opacity 0.15s;
+}
+.nav-item:hover { opacity: 0.8; }
+.nav-icon  { font-size: 19px; }
+.nav-label { font-size: 8.5px; color: rgba(200,170,110,0.45); letter-spacing: 0.5px; }
+.nav-item.active .nav-label { color: #F5C96A; }
+
+/* ===========================
+   BELOW-PHONE CONTROLS
+   =========================== */
+.screen-pills {
+  display: flex; gap: 8px;
+  margin-top: 28px;
+  flex-wrap: wrap; justify-content: center;
+}
+.pill {
+  padding: 8px 18px;
+  border-radius: 22px;
+  border: 1px solid rgba(200,170,110,0.25);
+  background: rgba(180,100,20,0.1);
+  color: #D4A860; font-size: 12px;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: background 0.2s;
+}
+.pill:hover { background: rgba(180,100,20,0.22); }
+.pill.active-pill { background: rgba(180,100,20,0.35); border-color: rgba(180,100,20,0.5); color: #F5C96A; }
+
+/* FOOTER */
+.page-footer {
+  margin-top: 40px;
+  text-align: center;
+  color: rgba(200,170,110,0.35);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.page-footer strong { color: rgba(200,170,110,0.6); }
+
+/* ===========================
+   RIDE TRACKING PAGE
+   =========================== */
+#page-track { background: #F7F2EA; }
+
+.track-map {
+  position: relative;
+  height: 260px;
+  background: #E8E0D0;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.map-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(180,160,120,0.2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(180,160,120,0.2) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.map-road-h {
+  position: absolute;
+  left: 0; right: 0;
+  height: 14px;
+  background: rgba(255,255,255,0.85);
+  border-top: 1px solid rgba(180,160,120,0.4);
+  border-bottom: 1px solid rgba(180,160,120,0.4);
+}
+.map-road-v {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 14px;
+  background: rgba(255,255,255,0.85);
+  border-left: 1px solid rgba(180,160,120,0.4);
+  border-right: 1px solid rgba(180,160,120,0.4);
+}
+
+.map-block {
+  position: absolute;
+  background: rgba(200,185,155,0.5);
+  border-radius: 4px;
+}
+
+.ride-route {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+}
+
+.driver-pin {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: driverMove 6s ease-in-out infinite alternate;
+}
+@keyframes driverMove {
+  0%   { transform: translate(60px, 160px); }
+  30%  { transform: translate(90px, 120px); }
+  60%  { transform: translate(140px, 100px); }
+  100% { transform: translate(185px, 80px); }
+}
+.driver-bubble {
+  background: #1A1008;
+  color: #F5C96A;
+  font-size: 10px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+  margin-bottom: 3px;
+}
+.driver-icon {
+  width: 32px; height: 32px;
+  background: #8B4513;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+
+.dest-pin {
+  position: absolute;
+  right: 60px; top: 40px;
+  display: flex; flex-direction: column; align-items: center;
+}
+.dest-icon {
+  width: 28px; height: 28px;
+  background: #2A7A40;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+}
+.dest-label {
+  background: #2A7A40;
+  color: #fff;
+  font-size: 9px;
+  padding: 2px 7px;
+  border-radius: 8px;
+  margin-top: 3px;
+  white-space: nowrap;
+}
+
+.ride-badge {
+  position: absolute;
+  top: 12px; left: 12px;
+  background: rgba(255,255,255,0.95);
+  border-radius: 10px;
+  padding: 6px 10px;
+  display: flex; align-items: center; gap: 7px;
+}
+.ride-logo-dot {
+  width: 8px; height: 8px;
+  background: #E8B234;
+  border-radius: 50%;
+}
+.ride-logo-text {
+  font-size: 12px; font-weight: 600;
+  color: #1A1008;
+  font-family: 'DM Sans', sans-serif;
+}
+.ride-logo-sub {
+  font-size: 9px; color: #8B7355;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.eta-pill {
+  position: absolute;
+  bottom: 12px; right: 12px;
+  background: #8B4513;
+  color: #F5E6C0;
+  border-radius: 12px;
+  padding: 6px 12px;
+  font-size: 12px; font-weight: 500;
+}
+
+.track-body {
+  flex: 1; overflow-y: auto;
+  padding: 16px;
+  scrollbar-width: none;
+}
+.track-body::-webkit-scrollbar { display: none; }
+
+.track-status-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(0,0,0,0.06);
+}
+
+.track-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-bottom: 4px;
+}
+.track-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px 0;
+  position: relative;
+}
+.step-indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  width: 20px;
+}
+.step-dot {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  border: 2px solid #D4B880;
+  background: #F7F2EA;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8px;
+}
+.step-dot.done { background: #8B4513; border-color: #8B4513; color: #fff; }
+.step-dot.active { background: #fff; border-color: #8B4513; border-width: 2px; }
+.step-dot.active::after {
+  content: '';
+  width: 6px; height: 6px;
+  background: #8B4513;
+  border-radius: 50%;
+}
+.step-line {
+  width: 2px;
+  flex: 1;
+  min-height: 20px;
+  background: #EDE0CC;
+  margin: 2px 0;
+}
+.step-line.done { background: #8B4513; }
+.step-info { flex: 1; padding-top: 0px; }
+.step-label { font-size: 13px; color: #1A1008; font-weight: 500; }
+.step-sub   { font-size: 11px; color: #8B7355; margin-top: 1px; }
+.step-label.muted { color: #B0A090; font-weight: 400; }
+
+.driver-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(0,0,0,0.06);
+  display: flex; align-items: center; gap: 12px;
+}
+.driver-avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: #F5EDD8;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.driver-info { flex: 1; }
+.driver-name { font-size: 14px; font-weight: 500; color: #1A1008; }
+.driver-sub  { font-size: 11px; color: #8B7355; margin-top: 2px; }
+.driver-rating { font-size: 12px; color: #D4A860; font-weight: 500; }
+.driver-actions { display: flex; gap: 8px; }
+.drv-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(0,0,0,0.12);
+  background: #F7F2EA;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; cursor: pointer;
+  transition: background 0.15s;
+}
+.drv-btn:hover { background: #EDE0CC; }
+
+.ride-collab-banner {
+  background: linear-gradient(120deg, rgba(232,178,52,0.12), rgba(139,69,19,0.08));
+  border: 1px solid rgba(232,178,52,0.3);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 12px;
+}
+.collab-dot { width: 8px; height: 8px; background: #E8B234; border-radius: 50%; flex-shrink: 0; }
+.collab-text { font-size: 12px; color: #5A3A10; line-height: 1.5; }
+.collab-text strong { color: #8B4513; font-weight: 500; }
+
+.order-summary-mini {
+  background: #fff;
+  border-radius: 16px;
+  padding: 14px 16px;
+  border: 1px solid rgba(0,0,0,0.06);
+  margin-bottom: 12px;
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 40px; left: 50%; transform: translateX(-50%);
+  background: #8B4513; color: #F5E6C0;
+  padding: 12px 24px; border-radius: 14px;
+  font-size: 14px; font-family: 'DM Sans', sans-serif;
+  white-space: nowrap;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s;
+  z-index: 9999;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="brand-logo">
+    <div class="brand-icon">☕</div>
+    <div class="brand-name">Birra's Brew</div>
+  </div>
+  <div class="brand-tagline">Specialty Coffee · Addis Ababa</div>
+  <div><div class="demo-badge">Ethiopia's First Café Super App · Powered by AYafri Labs</div></div>
+</div>
+
+<!-- PHONE -->
+<div class="phone-wrap">
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="screen">
+
+      <!-- STATUS BAR -->
+      <div class="status-bar">
+        <span id="clock">9:41</span>
+        <span>▐▐▐ 100%</span>
+      </div>
+
+      <!-- ===== HOME ===== -->
+      <div class="page active" id="page-home">
+        <div class="home-hero">
+          <svg class="cup-svg" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="45" cy="82" rx="24" ry="5" fill="rgba(255,200,100,0.12)"/>
+            <path d="M20 34 Q18 62 45 76 Q72 62 70 34Z" fill="rgba(180,100,20,0.65)" stroke="rgba(220,150,60,0.45)" stroke-width="1"/>
+            <path d="M26 34 Q24 60 45 72 Q66 60 64 34Z" fill="rgba(90,45,8,0.95)"/>
+            <path d="M31 22 Q29 15 33 10" stroke="rgba(220,180,120,0.45)" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M43 20 Q41 11 45 7" stroke="rgba(220,180,120,0.45)" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M55 22 Q53 15 57 10" stroke="rgba(220,180,120,0.45)" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M70 46 Q82 46 80 57 Q78 66 68 63" stroke="rgba(180,100,20,0.7)" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+            <ellipse cx="45" cy="34" rx="24" ry="5.5" fill="rgba(180,100,20,0.45)" stroke="rgba(220,150,60,0.4)" stroke-width="1"/>
+            <ellipse cx="45" cy="34" rx="18" ry="4" fill="rgba(70,35,5,0.85)"/>
+            <ellipse cx="40" cy="33" rx="5" ry="2" fill="rgba(255,220,160,0.1)"/>
+          </svg>
+          <!-- Steam lines -->
+          <div style="position:absolute;top:30px;right:30px;width:60px;height:50px;pointer-events:none;">
+            <div class="steam-line" style="left:10px;height:18px;animation-delay:0s;"></div>
+            <div class="steam-line" style="left:22px;height:24px;animation-delay:0.7s;"></div>
+            <div class="steam-line" style="left:34px;height:16px;animation-delay:1.4s;"></div>
+          </div>
+          <!-- Floating particles -->
+          <div class="particle" style="left:40px;top:250px;--dx:10px;--dur:3.2s;--delay:0s;"></div>
+          <div class="particle" style="left:80px;top:260px;--dx:-8px;--dur:2.8s;--delay:0.8s;"></div>
+          <div class="particle" style="left:60px;top:270px;--dx:14px;--dur:3.6s;--delay:1.6s;background:rgba(200,160,80,0.5);"></div>
+          <div class="particle" style="left:120px;top:255px;--dx:-5px;--dur:3s;--delay:2.2s;"></div>
+          <div class="hero-content">
+            <div class="hero-greeting">Good Morning</div>
+            <div class="hero-name">Birra's Brew<br>Coffee</div>
+            <div class="hero-badge">★ Gold Member &nbsp;·&nbsp; 1,240 pts</div>
+          </div>
+        </div>
+        <div class="home-scroll">
+          <div class="section-label" style="margin-bottom:12px;">Quick Actions</div>
+          <div class="quick-actions">
+            <div class="qa-card" onclick="showPage('menu')">
+              <div class="qa-icon amber">☕</div>
+              <div class="qa-label">Order Now</div>
+              <div class="qa-sub">Delivery or pickup</div>
+            </div>
+            <div class="qa-card" onclick="showPage('reserve')">
+              <div class="qa-icon blue">📅</div>
+              <div class="qa-label">Reserve</div>
+              <div class="qa-sub">Book a table</div>
+            </div>
+            <div class="qa-card" onclick="showPage('loyalty')">
+              <div class="qa-icon green">🏆</div>
+              <div class="qa-label">Rewards</div>
+              <div class="qa-sub">1,240 points</div>
+            </div>
+            <div class="qa-card" onclick="showPage('chat')">
+              <div class="qa-icon rose">💬</div>
+              <div class="qa-label">AI Assistant</div>
+              <div class="qa-sub">Ask anything</div>
+            </div>
+          </div>
+          <div class="section-label">Featured Today</div>
+          <div class="featured-card">
+            <div class="featured-top">
+              <div class="featured-name">Ethiopian Blend</div>
+              <div class="featured-price">85 ETB</div>
+            </div>
+            <div class="featured-desc">Single-origin, medium roast · Fruity &amp; floral notes from Jimma</div>
+            <span class="tag gold">★ Bestseller</span>
+            <span class="tag green">In stock</span>
+          </div>
+          <div class="featured-card">
+            <div class="featured-top">
+              <div class="featured-name">Honey Latte</div>
+              <div class="featured-price">95 ETB</div>
+            </div>
+            <div class="featured-desc">Seasonal special · Ethiopian honey, oat milk, espresso</div>
+            <span class="tag gold">Seasonal</span>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <div class="nav-item active" onclick="showPage('home')"><div class="nav-icon">🏠</div><div class="nav-label">HOME</div></div>
+          <div class="nav-item" onclick="showPage('menu')"><div class="nav-icon">☕</div><div class="nav-label">MENU</div></div>
+          <div class="nav-item" onclick="showPage('order')"><div class="nav-icon">🛒</div><div class="nav-label">ORDER</div></div>
+          <div class="nav-item" onclick="showPage('loyalty')"><div class="nav-icon">🏆</div><div class="nav-label">REWARDS</div></div>
+          <div class="nav-item" onclick="showPage('chat')"><div class="nav-icon">💬</div><div class="nav-label">CHAT</div></div>
+        </div>
+      </div>
+
+      <!-- ===== MENU ===== -->
+      <div class="page" id="page-menu">
+        <div class="menu-header">
+          <h2>Our Menu</h2>
+          <p>Sourced from Ethiopia's finest coffee regions</p>
+        </div>
+        <div class="menu-cats">
+          <button class="cat-btn active" onclick="filterCat(this,'all')">All</button>
+          <button class="cat-btn" onclick="filterCat(this,'coffee')">Coffee</button>
+          <button class="cat-btn" onclick="filterCat(this,'cold')">Cold Drinks</button>
+          <button class="cat-btn" onclick="filterCat(this,'pastry')">Pastries</button>
+          <button class="cat-btn" onclick="filterCat(this,'tea')">Tea</button>
+        </div>
+        <div class="menu-items" id="menu-items-list">
+          <div class="menu-item" data-cat="coffee">
+            <div class="item-img">☕</div>
+            <div class="item-info">
+              <div class="item-name">Ethiopian Blend</div>
+              <div class="item-desc">Single-origin · Medium roast</div>
+              <div class="item-price">85 ETB</div>
+            </div>
+            <button class="add-btn" onclick="addToCart('Ethiopian Blend',85)">+</button>
+          </div>
+          <div class="menu-item" data-cat="coffee">
+            <div class="item-img">🥛</div>
+            <div class="item-info">
+              <div class="item-name">Flat White</div>
+              <div class="item-desc">Double shot · Velvety steamed milk</div>
+              <div class="item-price">90 ETB</div>
+            </div>
+            <button class="add-btn" onclick="addToCart('Flat White',90)">+</button>
+          </div>
+          <div class="menu-item" data-cat="coffee">
+            <div class="item-img">🍯</div>
+            <div class="item-info">
+              <div class="item-name">Honey Latte</div>
+              <div class="item-desc">Seasonal · Ethiopian honey &amp; oat milk</div>
+              <div class="item-price">95 ETB</div>
+            </div>
+            <button class="add-btn" onclick="addToCart('Honey Latte',95)">+</button>
+          </div>
+          <div class="menu-item" data-cat="cold">
+            <div class="item-img">🧊</div>
+            <div class="item-info">
+              <div class="item-name">Cold Brew</div>
+              <div class="item-desc">12-hour steep · Smooth &amp; bold</div>
+              <div class="item-price">100 ETB</div>
+            </div>
+            <button class="add-btn" onclick="addToCart('Cold Brew',100)">+</button>
+          </div>
+          <div class="menu-item" data-cat="coffee">
+            <div class="item-img">🫖</div>
+            <div class="item-info">
+              <div class="item-name">Macchiato</div>
+              <div class="item-desc">Espresso · Touch of cream</div>
+              <div class="item-price">75 ETB</div>
+            </div>
+            <button class="add-btn" onclick="addToCart('Macchiato',75)">+</button>
+          </div>
+          <div class="menu-item" data-cat="pastry">
+            <div class="item-img">🥐</div>
+            <div class="item-info">
+              <div class="item-name">Butter Croissant</div>
+              <div class="item-desc">Freshly baked daily</div>
+              <div class="item-price">55 ETB</div>
+            </div>
+            <button class="add-btn" onclick="addToCart('Butter Croissant',55)">+</button>
+          </div>
+          <div class="menu-item" data-cat="pastry">
+            <div class="item-img">🍰</div>
+            <div class="item-info">
+              <div class="item-name">Coffee Cake</div>
+              <div class="item-desc">House recipe · Walnut &amp; cinnamon</div>
+              <div class="item-price">65 ETB</div>
+            </div>
+            <button class="add-btn" onclick="addToCart('Coffee Cake',65)">+</button>
+          </div>
+          <div class="menu-item" data-cat="tea">
+            <div class="item-img">🍵</div>
+            <div class="item-info">
+              <div class="item-name">Ethiopian Tea</div>
+              <div class="item-desc">Ginger &amp; cardamom blend</div>
+              <div class="item-price">45 ETB</div>
+            </div>
+            <button class="add-btn" onclick="addToCart('Ethiopian Tea',45)">+</button>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <div class="nav-item" onclick="showPage('home')"><div class="nav-icon">🏠</div><div class="nav-label">HOME</div></div>
+          <div class="nav-item active"><div class="nav-icon">☕</div><div class="nav-label">MENU</div></div>
+          <div class="nav-item" onclick="showPage('order')"><div class="nav-icon">🛒</div><div class="nav-label">ORDER</div></div>
+          <div class="nav-item" onclick="showPage('loyalty')"><div class="nav-icon">🏆</div><div class="nav-label">REWARDS</div></div>
+          <div class="nav-item" onclick="showPage('chat')"><div class="nav-icon">💬</div><div class="nav-label">CHAT</div></div>
+        </div>
+      </div>
+
+      <!-- ===== ORDER ===== -->
+      <div class="page" id="page-order">
+        <div class="order-header">
+          <h2>Your Order</h2>
+        </div>
+        <div class="order-body">
+          <div class="delivery-toggle">
+            <button class="dtoggle-btn active" id="btn-delivery" onclick="setDelivery(true)">🛵  Delivery</button>
+            <button class="dtoggle-btn" id="btn-pickup" onclick="setDelivery(false)">🏪  Pickup</button>
+          </div>
+          <div class="order-card">
+            <div class="order-card-label">Cart</div>
+            <div id="cart-items-display"></div>
+            <div class="total-row">
+              <span class="total-label">Total</span>
+              <span class="total-val" id="order-total">0 ETB</span>
+            </div>
+          </div>
+          <div class="order-card" id="delivery-addr-card">
+            <div class="order-card-label">Delivery Address</div>
+
+            <div class="saved-addr">
+              <div class="saved-chip active" onclick="selectSavedAddr(this,'Home — Bole Road, near Edna Mall','25–35 mins')">🏠 Home</div>
+              <div class="saved-chip" onclick="selectSavedAddr(this,'Work — Kazanchis, Nega Building','30–40 mins')">💼 Work</div>
+              <div class="saved-chip" onclick="selectSavedAddr(this,'','')">＋ New</div>
+            </div>
+
+            <div class="addr-mode-toggle">
+              <button class="addr-mode-btn active" id="mode-type" onclick="setAddrMode('type')">⌨️ Type address</button>
+              <button class="addr-mode-btn" id="mode-pin" onclick="setAddrMode('pin')">📍 Pin on map</button>
+            </div>
+
+            <div id="addr-type-view">
+              <input type="text" class="addr-input" id="addr-input-field"
+                     value="Home — Bole Road, near Edna Mall"
+                     placeholder="Enter street, building, or landmark"
+                     oninput="updateAddrFromInput()"/>
+              <div class="addr-hint">💡 Include landmarks — delivery is faster when the rider knows where to find you</div>
+            </div>
+
+            <div id="addr-pin-view" style="display:none;">
+              <div class="map-pin-box" id="map-box" onclick="placePin(event)">
+                <div class="map-grid"></div>
+                <div class="map-road map-road-d"></div>
+                <div class="map-road map-road-h"></div>
+                <div class="map-road map-road-v"></div>
+                <div class="map-park map-park-1"></div>
+                <div class="map-park map-park-2"></div>
+                <div class="map-label" style="top:12px;left:52px;">BOLE RD</div>
+                <div class="map-label" style="bottom:20px;left:12px;">EDNA MALL</div>
+                <div class="map-label" style="top:60%;right:10px;">FRIENDSHIP</div>
+                <div class="map-pulse" id="map-pulse" style="left:50%;top:55%;"></div>
+                <div class="map-pin-marker" id="map-pin" style="left:50%;top:55%;"></div>
+                <button class="gps-btn" onclick="useCurrentLocation(event)">📡 Use my location</button>
+              </div>
+              <div class="addr-hint">📍 Tap anywhere on the map to drop a pin, or use GPS</div>
+            </div>
+
+            <div class="addr-row" style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(0,0,0,0.06);">
+              <div style="font-size:18px;">📍</div>
+              <div style="flex:1;">
+                <div class="addr-text" id="addr-display">Home — Bole Road, near Edna Mall</div>
+                <div class="addr-sub" id="addr-eta">Estimated: 25–35 mins</div>
+              </div>
+            </div>
+          </div>
+          <div class="order-card">
+            <div class="order-card-label">Payment</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-size:13px;color:#1A1008;">Telebirr · **** 4521</div>
+              <div style="font-size:11px;color:#8B4513;font-weight:500;cursor:pointer;">Change</div>
+            </div>
+          </div>
+          <div class="loyalty-earn-card">
+            <span style="font-size:20px;">🏆</span>
+            <div>
+              <div class="earn-pts" id="earn-pts-label">Earn 0 loyalty points</div>
+              <div class="earn-sub">On this order</div>
+            </div>
+          </div>
+          <button class="cta-btn" onclick="placeOrder()">Place Order</button>
+        </div>
+        <div class="bottom-nav">
+          <div class="nav-item" onclick="showPage('home')"><div class="nav-icon">🏠</div><div class="nav-label">HOME</div></div>
+          <div class="nav-item" onclick="showPage('menu')"><div class="nav-icon">☕</div><div class="nav-label">MENU</div></div>
+          <div class="nav-item active"><div class="nav-icon">🛒</div><div class="nav-label">ORDER</div></div>
+          <div class="nav-item" onclick="showPage('loyalty')"><div class="nav-icon">🏆</div><div class="nav-label">REWARDS</div></div>
+          <div class="nav-item" onclick="showPage('chat')"><div class="nav-icon">💬</div><div class="nav-label">CHAT</div></div>
+        </div>
+      </div>
+
+      <!-- ===== LOYALTY ===== -->
+      <div class="page" id="page-loyalty">
+        <div class="loyalty-hero">
+          <h2>Birra Rewards</h2>
+          <div class="points-card">
+            <div>
+              <div class="pts-num">1,240</div>
+              <div class="pts-label">Loyalty Points</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="tier-badge">★ Gold Tier</div>
+              <div class="tier-next">260 pts to Platinum</div>
+            </div>
+          </div>
+        </div>
+        <div class="loyalty-body">
+          <div class="progress-wrap">
+            <div class="prog-top">
+              <span class="prog-label">Progress to Platinum</span>
+              <span class="prog-val">1,240 / 1,500</span>
+            </div>
+            <div class="prog-bar"><div class="prog-fill" style="width:83%;"></div></div>
+          </div>
+          <div class="section-label" style="color:#5A3A10;margin-bottom:12px;">Rewards</div>
+          <div class="rewards-grid">
+            <div class="reward-card reward-unlocked" onclick="redeemReward('Free Coffee',500)">
+              <div class="reward-icon">☕</div>
+              <div class="reward-name">Free Coffee</div>
+              <div class="reward-pts">500 pts · Tap to redeem</div>
+            </div>
+            <div class="reward-card reward-unlocked" onclick="redeemReward('Free Pastry',300)">
+              <div class="reward-icon">🥐</div>
+              <div class="reward-name">Free Pastry</div>
+              <div class="reward-pts">300 pts · Tap to redeem</div>
+            </div>
+            <div class="reward-card reward-locked">
+              <div class="reward-icon">🎁</div>
+              <div class="reward-name">Mystery Box</div>
+              <div class="reward-pts">800 pts</div>
+            </div>
+            <div class="reward-card reward-locked">
+              <div class="reward-icon">💳</div>
+              <div class="reward-name">200 ETB Off</div>
+              <div class="reward-pts">1,000 pts</div>
+            </div>
+          </div>
+          <div class="order-card" style="background:#fff;">
+            <div class="order-card-label">Recent Activity</div>
+            <div class="tx-row">
+              <div><div class="tx-desc">Ethiopian Blend</div><div class="tx-date">Today, 8:30 AM</div></div>
+              <div class="tx-pts earn">+20 pts</div>
+            </div>
+            <div class="tx-row">
+              <div><div class="tx-desc">Free Coffee Redeemed</div><div class="tx-date">Yesterday</div></div>
+              <div class="tx-pts redeem">−500 pts</div>
+            </div>
+            <div class="tx-row">
+              <div><div class="tx-desc">Cold Brew x2</div><div class="tx-date">3 days ago</div></div>
+              <div class="tx-pts earn">+40 pts</div>
+            </div>
+            <div class="tx-row">
+              <div><div class="tx-desc">Honey Latte</div><div class="tx-date">5 days ago</div></div>
+              <div class="tx-pts earn">+19 pts</div>
+            </div>
+          </div>
+        </div>
+        <div class="bottom-nav">
+          <div class="nav-item" onclick="showPage('home')"><div class="nav-icon">🏠</div><div class="nav-label">HOME</div></div>
+          <div class="nav-item" onclick="showPage('menu')"><div class="nav-icon">☕</div><div class="nav-label">MENU</div></div>
+          <div class="nav-item" onclick="showPage('order')"><div class="nav-icon">🛒</div><div class="nav-label">ORDER</div></div>
+          <div class="nav-item active"><div class="nav-icon">🏆</div><div class="nav-label">REWARDS</div></div>
+          <div class="nav-item" onclick="showPage('chat')"><div class="nav-icon">💬</div><div class="nav-label">CHAT</div></div>
+        </div>
+      </div>
+
+      <!-- ===== CHAT ===== -->
+      <div class="page" id="page-chat">
+        <div class="chat-header">
+          <div class="chat-avatar">🤖</div>
+          <div class="chat-header-info">
+            <h3>Birra Assistant</h3>
+            <p><span class="online-dot"></span>Online now</p>
+          </div>
+          <div class="powered">
+            <span>Powered by</span>
+            <strong>AYafri Labs</strong>
+          </div>
+        </div>
+        <div class="chat-msgs" id="chat-msgs">
+          <div class="msg bot">
+            <div class="msg-bubble">Hey! Welcome to Birra's Brew ☕ I can help you order, check rewards, or book a table. What can I do for you?</div>
+            <div class="msg-time">9:41 AM</div>
+          </div>
+        </div>
+        <div class="quick-replies">
+          <div class="qr-chip" onclick="sendChat('What\'s your bestseller?')">Bestseller?</div>
+          <div class="qr-chip" onclick="sendChat('Check my rewards')">My rewards</div>
+          <div class="qr-chip" onclick="sendChat('Book a table for 2')">Book table</div>
+          <div class="qr-chip" onclick="sendChat('Today\'s specials?')">Specials</div>
+          <div class="qr-chip" onclick="sendChat('Track my order')">Track order</div>
+        </div>
+        <div class="chat-input-row">
+          <input class="chat-inp" id="chat-inp" placeholder="Ask me anything..." onkeydown="if(event.key==='Enter')sendChatInput()"/>
+          <button class="send-btn" onclick="sendChatInput()">➤</button>
+        </div>
+        <div class="bottom-nav">
+          <div class="nav-item" onclick="showPage('home')"><div class="nav-icon">🏠</div><div class="nav-label">HOME</div></div>
+          <div class="nav-item" onclick="showPage('menu')"><div class="nav-icon">☕</div><div class="nav-label">MENU</div></div>
+          <div class="nav-item" onclick="showPage('order')"><div class="nav-icon">🛒</div><div class="nav-label">ORDER</div></div>
+          <div class="nav-item" onclick="showPage('loyalty')"><div class="nav-icon">🏆</div><div class="nav-label">REWARDS</div></div>
+          <div class="nav-item active"><div class="nav-icon">💬</div><div class="nav-label">CHAT</div></div>
+        </div>
+      </div>
+
+      <!-- ===== RESERVE ===== -->
+      <div class="page" id="page-reserve">
+        <div class="reserve-header">
+          <h2>Reserve a Table</h2>
+          <p>Book your perfect coffee moment</p>
+        </div>
+        <div class="reserve-body">
+          <div class="field-group">
+            <div class="field-lbl">Select Date</div>
+            <div class="date-slots">
+              <div class="date-slot" onclick="selDate(this)"><div class="date-day">Mon</div><div class="date-num">14</div></div>
+              <div class="date-slot sel" onclick="selDate(this)"><div class="date-day">Tue</div><div class="date-num">15</div></div>
+              <div class="date-slot" onclick="selDate(this)"><div class="date-day">Wed</div><div class="date-num">16</div></div>
+              <div class="date-slot" onclick="selDate(this)"><div class="date-day">Thu</div><div class="date-num">17</div></div>
+              <div class="date-slot" onclick="selDate(this)"><div class="date-day">Fri</div><div class="date-num">18</div></div>
+              <div class="date-slot" onclick="selDate(this)"><div class="date-day">Sat</div><div class="date-num">19</div></div>
+            </div>
+          </div>
+          <div class="field-group">
+            <div class="field-lbl">Select Time</div>
+            <div class="time-slots">
+              <div class="time-slot unavail">8:00 AM</div>
+              <div class="time-slot" onclick="selTime(this)">9:00 AM</div>
+              <div class="time-slot sel" onclick="selTime(this)">10:00 AM</div>
+              <div class="time-slot" onclick="selTime(this)">11:00 AM</div>
+              <div class="time-slot" onclick="selTime(this)">1:00 PM</div>
+              <div class="time-slot" onclick="selTime(this)">2:00 PM</div>
+              <div class="time-slot unavail">4:00 PM</div>
+              <div class="time-slot" onclick="selTime(this)">5:00 PM</div>
+              <div class="time-slot" onclick="selTime(this)">7:00 PM</div>
+            </div>
+          </div>
+          <div class="field-group">
+            <div class="field-lbl">Guests</div>
+            <div class="guests-row">
+              <div class="guests-label">Number of guests</div>
+              <div class="guests-ctrl">
+                <button class="g-btn" onclick="changeGuests(-1)">−</button>
+                <div class="g-num" id="guests-num">2</div>
+                <button class="g-btn" onclick="changeGuests(1)">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="field-group">
+            <div class="field-lbl">Special Requests</div>
+            <input style="width:100%;border:none;outline:none;font-size:13px;color:#1A1008;font-family:'DM Sans',sans-serif;background:transparent;" placeholder="Window seat, birthday, dietary needs…" id="special-req"/>
+          </div>
+          <button class="cta-btn" onclick="confirmReserve()">Confirm Reservation</button>
+        </div>
+        <div class="bottom-nav">
+          <div class="nav-item" onclick="showPage('home')"><div class="nav-icon">🏠</div><div class="nav-label">HOME</div></div>
+          <div class="nav-item" onclick="showPage('menu')"><div class="nav-icon">☕</div><div class="nav-label">MENU</div></div>
+          <div class="nav-item" onclick="showPage('order')"><div class="nav-icon">🛒</div><div class="nav-label">ORDER</div></div>
+          <div class="nav-item" onclick="showPage('loyalty')"><div class="nav-icon">🏆</div><div class="nav-label">REWARDS</div></div>
+          <div class="nav-item" onclick="showPage('chat')"><div class="nav-icon">💬</div><div class="nav-label">CHAT</div></div>
+        </div>
+      </div>
+
+      <!-- ===== RIDE TRACKING ===== -->
+      <div class="page" id="page-track">
+        <!-- MAP -->
+        <div class="track-map">
+          <div class="map-grid"></div>
+          <!-- Road grid -->
+          <div class="map-road-h" style="top:80px;"></div>
+          <div class="map-road-h" style="top:160px;"></div>
+          <div class="map-road-h" style="top:220px;"></div>
+          <div class="map-road-v" style="left:70px;"></div>
+          <div class="map-road-v" style="left:170px;"></div>
+          <div class="map-road-v" style="left:280px;"></div>
+          <!-- Buildings -->
+          <div class="map-block" style="left:20px;top:20px;width:42px;height:52px;"></div>
+          <div class="map-block" style="left:90px;top:20px;width:70px;height:52px;"></div>
+          <div class="map-block" style="left:190px;top:20px;width:80px;height:52px;"></div>
+          <div class="map-block" style="left:20px;top:100px;width:42px;height:50px;"></div>
+          <div class="map-block" style="left:90px;top:100px;width:70px;height:50px;"></div>
+          <div class="map-block" style="left:190px;top:100px;width:80px;height:50px;"></div>
+          <div class="map-block" style="left:300px;top:20px;width:55px;height:52px;"></div>
+          <div class="map-block" style="left:300px;top:100px;width:55px;height:50px;"></div>
+          <div class="map-block" style="left:20px;top:178px;width:42px;height:38px;"></div>
+          <div class="map-block" style="left:90px;top:178px;width:70px;height:38px;"></div>
+          <div class="map-block" style="left:190px;top:178px;width:80px;height:38px;"></div>
+          <div class="map-block" style="left:300px;top:178px;width:55px;height:38px;"></div>
+          <!-- SVG route line -->
+          <svg class="ride-route" viewBox="0 0 375 260" preserveAspectRatio="none">
+            <path d="M70 200 L70 160 L170 160 L170 80 L280 80" stroke="#8B4513" stroke-width="3" stroke-dasharray="6,4" fill="none" opacity="0.7"/>
+          </svg>
+          <!-- Driver pin (animated) -->
+          <div class="driver-pin" style="position:absolute;left:0;top:0;">
+            <div class="driver-bubble">Dawit B. · 6 min</div>
+            <div class="driver-icon">🛵</div>
+          </div>
+          <!-- Destination pin -->
+          <div class="dest-pin">
+            <div class="dest-icon">🏠</div>
+            <div class="dest-label">Your location</div>
+          </div>
+          <!-- Ride badge -->
+          <div class="ride-badge">
+            <div class="ride-logo-dot"></div>
+            <div>
+              <div class="ride-logo-text">Ride Ethiopia</div>
+              <div class="ride-logo-sub">Delivery Partner</div>
+            </div>
+          </div>
+          <!-- ETA pill -->
+          <div class="eta-pill">🕐 6 min away</div>
+        </div>
+
+        <!-- BODY -->
+        <div class="track-body">
+
+          <!-- Collab banner -->
+          <div class="ride-collab-banner">
+            <div class="collab-dot"></div>
+            <div class="collab-text">Delivered via <strong>Ride Ethiopia</strong> — Birra's Brew official delivery partner. Real-time GPS tracking powered by AYafri Labs.</div>
+          </div>
+
+          <!-- Status steps -->
+          <div class="track-status-card">
+            <div style="font-size:10px;color:#8B7355;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;">Order Status</div>
+            <div class="track-steps">
+              <div class="track-step">
+                <div class="step-indicator">
+                  <div class="step-dot done">✓</div>
+                  <div class="step-line done"></div>
+                </div>
+                <div class="step-info">
+                  <div class="step-label">Order Confirmed</div>
+                  <div class="step-sub">9:41 AM · Paid via Telebirr</div>
+                </div>
+              </div>
+              <div class="track-step">
+                <div class="step-indicator">
+                  <div class="step-dot done">✓</div>
+                  <div class="step-line done"></div>
+                </div>
+                <div class="step-info">
+                  <div class="step-label">Preparing Your Order</div>
+                  <div class="step-sub">9:43 AM · Birra's Brew kitchen</div>
+                </div>
+              </div>
+              <div class="track-step">
+                <div class="step-indicator">
+                  <div class="step-dot active"></div>
+                  <div class="step-line"></div>
+                </div>
+                <div class="step-info">
+                  <div class="step-label" style="color:#8B4513;">On the Way via Ride</div>
+                  <div class="step-sub">Driver picked up · 6 min ETA</div>
+                </div>
+              </div>
+              <div class="track-step" style="padding-bottom:0;">
+                <div class="step-indicator">
+                  <div class="step-dot"></div>
+                </div>
+                <div class="step-info">
+                  <div class="step-label muted">Delivered</div>
+                  <div class="step-sub" style="color:#C0B0A0;">Est. 9:58 AM</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Driver info -->
+          <div class="driver-card">
+            <div class="driver-avatar">👨🏾</div>
+            <div class="driver-info">
+              <div class="driver-name">Dawit Bekele</div>
+              <div class="driver-sub">Ride Ethiopia · <span class="driver-rating">★ 4.92</span></div>
+              <div class="driver-sub">Plate: AA 3-45821</div>
+            </div>
+            <div class="driver-actions">
+              <div class="drv-btn" onclick="showToast('Calling Dawit... 📞')">📞</div>
+              <div class="drv-btn" onclick="showToast('Chat opened with Dawit 💬')">💬</div>
+            </div>
+          </div>
+
+          <!-- Order mini summary -->
+          <div class="order-summary-mini">
+            <div style="font-size:10px;color:#8B7355;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;">Your Order</div>
+            <div id="track-order-items" style="font-size:13px;color:#1A1008;">
+              Ethiopian Blend · Flat White
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid rgba(0,0,0,0.06);">
+              <span style="font-size:12px;color:#8B7355;">Total paid</span>
+              <span style="font-size:13px;font-weight:500;color:#8B4513;" id="track-total">175 ETB</span>
+            </div>
+          </div>
+
+          <button class="cta-btn" style="background:rgba(139,69,19,0.1);color:#8B4513;border:1px solid rgba(139,69,19,0.25);" onclick="showPage('home')">Back to Home</button>
+        </div>
+
+        <div class="bottom-nav">
+          <div class="nav-item" onclick="showPage('home')"><div class="nav-icon">🏠</div><div class="nav-label">HOME</div></div>
+          <div class="nav-item" onclick="showPage('menu')"><div class="nav-icon">☕</div><div class="nav-label">MENU</div></div>
+          <div class="nav-item" onclick="showPage('order')"><div class="nav-icon">🛒</div><div class="nav-label">ORDER</div></div>
+          <div class="nav-item" onclick="showPage('loyalty')"><div class="nav-icon">🏆</div><div class="nav-label">REWARDS</div></div>
+          <div class="nav-item active"><div class="nav-icon">🛵</div><div class="nav-label">TRACK</div></div>
+        </div>
+      </div>
+
+    </div><!-- /screen -->
+  </div><!-- /phone -->
+
+  <!-- SCREEN PILLS -->
+  <div class="screen-pills">
+    <button class="pill active-pill" onclick="showPage('home');setActivePill(this)">🏠 Home</button>
+    <button class="pill" onclick="showPage('menu');setActivePill(this)">☕ Menu</button>
+    <button class="pill" onclick="showPage('order');setActivePill(this)">🛒 Order</button>
+    <button class="pill" onclick="showPage('loyalty');setActivePill(this)">🏆 Rewards</button>
+    <button class="pill" onclick="showPage('chat');setActivePill(this)">💬 AI Chat</button>
+    <button class="pill" onclick="showPage('reserve');setActivePill(this)">📅 Reserve</button>
+    <button class="pill" onclick="showPage('track');setActivePill(this)">🛵 Track Order</button>
+  </div>
+</div><!-- /phone-wrap -->
+
+<div class="page-footer">
+  Demo built by <strong>AYafri Labs PLC</strong> &nbsp;·&nbsp; ayafrilabs.com &nbsp;·&nbsp; We solve. They smile.
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ---- STATE ----
+  let cart = [];
+  let guests = 2;
+
+  // ---- CLOCK ----
+  function updateClock() {
+    const now = new Date();
+    let h = now.getHours(), m = now.getMinutes();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    document.getElementById('clock').textContent = h + ':' + String(m).padStart(2,'0') + ' ' + ampm;
+  }
+  updateClock();
+  setInterval(updateClock, 10000);
+
+  // ---- TOAST ----
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  // ---- NAVIGATION ----
+  function showPage(id) {
+    const current = document.querySelector('.page.active');
+    const next = document.getElementById('page-' + id);
+    if (!next || next === current) return;
+    if (current) {
+      current.style.animation = 'pageFadeOut 0.18s ease forwards';
+      setTimeout(() => {
+        current.classList.remove('active');
+        current.style.animation = '';
+        next.classList.add('active');
+        next.style.animation = 'pageFadeIn 0.22s ease forwards';
+        if (id === 'order') renderCart();
+      }, 170);
+    } else {
+      next.classList.add('active');
+      if (id === 'order') renderCart();
+    }
+  }
+
+  function setActivePill(el) {
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active-pill'));
+    el.classList.add('active-pill');
+  }
+
+  // ---- MENU FILTER ----
+  function filterCat(btn, cat) {
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.menu-item').forEach(item => {
+      item.style.display = (cat === 'all' || item.dataset.cat === cat) ? 'flex' : 'none';
+    });
+  }
+
+  // ---- CART ----
+  function addToCart(name, price) {
+    const existing = cart.find(i => i.name === name);
+    if (existing) { existing.qty++; }
+    else { cart.push({ name, price, qty: 1 }); }
+    showToast('Added ' + name + ' to cart');
+    renderCart();
+  }
+
+  function renderCart() {
+    const el = document.getElementById('cart-items-display');
+    if (!el) return;
+    if (cart.length === 0) {
+      el.innerHTML = '<div style="font-size:13px;color:#8B7355;padding:8px 0;">Your cart is empty. Add from the menu!</div>';
+      document.getElementById('order-total').textContent = '0 ETB';
+      document.getElementById('earn-pts-label').textContent = 'Earn 0 loyalty points';
+      return;
+    }
+    let total = 0;
+    el.innerHTML = cart.map(i => {
+      total += i.price * i.qty;
+      return `<div class="cart-item">
+        <div><div class="cart-item-name">${i.name}</div><div class="cart-item-qty">x${i.qty}</div></div>
+        <div class="cart-item-price">${i.price * i.qty} ETB</div>
+      </div>`;
+    }).join('');
+    document.getElementById('order-total').textContent = total + ' ETB';
+    document.getElementById('earn-pts-label').textContent = 'Earn ' + Math.floor(total / 5) + ' loyalty points';
+  }
+
+  function setDelivery(isDelivery) {
+    document.getElementById('btn-delivery').classList.toggle('active', isDelivery);
+    document.getElementById('btn-pickup').classList.toggle('active', !isDelivery);
+    document.getElementById('delivery-addr-card').style.display = isDelivery ? 'block' : 'none';
+  }
+
+  // ---- DELIVERY LOCATION ----
+  function setAddrMode(mode) {
+    const isType = mode === 'type';
+    document.getElementById('mode-type').classList.toggle('active', isType);
+    document.getElementById('mode-pin').classList.toggle('active', !isType);
+    document.getElementById('addr-type-view').style.display = isType ? 'block' : 'none';
+    document.getElementById('addr-pin-view').style.display  = isType ? 'none'  : 'block';
+  }
+
+  function selectSavedAddr(el, addrText, eta) {
+    document.querySelectorAll('.saved-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    if (addrText) {
+      document.getElementById('addr-input-field').value = addrText;
+      document.getElementById('addr-display').textContent = addrText;
+      document.getElementById('addr-eta').textContent = 'Estimated: ' + eta;
+      showToast('Delivery address updated');
+    } else {
+      document.getElementById('addr-input-field').value = '';
+      document.getElementById('addr-input-field').focus();
+      document.getElementById('addr-display').textContent = 'Enter an address above';
+      document.getElementById('addr-eta').textContent = '';
+    }
+  }
+
+  function updateAddrFromInput() {
+    const val = document.getElementById('addr-input-field').value.trim();
+    const display = document.getElementById('addr-display');
+    const eta = document.getElementById('addr-eta');
+    if (val) {
+      display.textContent = val;
+      // Simple ETA estimate based on length as a stand-in
+      const mins = 20 + Math.min(20, Math.floor(val.length / 3));
+      eta.textContent = 'Estimated: ' + mins + '–' + (mins + 10) + ' mins';
+    } else {
+      display.textContent = 'Enter an address above';
+      eta.textContent = '';
+    }
+  }
+
+  function placePin(e) {
+    // Ignore clicks on the GPS button
+    if (e.target.closest('.gps-btn')) return;
+    const box = document.getElementById('map-box');
+    const rect = box.getBoundingClientRect();
+    const xPct = ((e.clientX - rect.left) / rect.width)  * 100;
+    const yPct = ((e.clientY - rect.top)  / rect.height) * 100;
+    const pin   = document.getElementById('map-pin');
+    const pulse = document.getElementById('map-pulse');
+    pin.style.left   = xPct + '%';
+    pin.style.top    = yPct + '%';
+    pulse.style.left = xPct + '%';
+    pulse.style.top  = yPct + '%';
+    // Re-trigger drop animation
+    pin.style.animation = 'none';
+    void pin.offsetWidth;
+    pin.style.animation = 'pinDrop 0.3s ease';
+
+    // Mock reverse-geocode — map position to a plausible Bole landmark
+    const landmarks = [
+      'Bole Road, near Edna Mall',
+      'Friendship Center, Bole',
+      'Atlas Hotel area, Bole',
+      'Bole Medhanialem area',
+      'Kazanchis, near UN ECA',
+      'Megenagna roundabout area',
+      'Sarbet, Gabon Street'
+    ];
+    const idx = Math.floor((xPct + yPct) / 30) % landmarks.length;
+    const picked = landmarks[Math.abs(idx)];
+    const mins = 22 + Math.floor(xPct / 10);
+    document.getElementById('addr-display').textContent = '📍 Pinned: ' + picked;
+    document.getElementById('addr-eta').textContent = 'Estimated: ' + mins + '–' + (mins + 10) + ' mins';
+    document.getElementById('addr-input-field').value = picked;
+    showToast('Pin dropped — ' + picked);
+  }
+
+  function useCurrentLocation(e) {
+    e.stopPropagation();
+    showToast('📡 Getting your location…');
+    setTimeout(() => {
+      const pin   = document.getElementById('map-pin');
+      const pulse = document.getElementById('map-pulse');
+      pin.style.left = '48%';  pin.style.top = '58%';
+      pulse.style.left = '48%'; pulse.style.top = '58%';
+      pin.style.animation = 'none';
+      void pin.offsetWidth;
+      pin.style.animation = 'pinDrop 0.3s ease';
+
+      const addr = 'Current location — Bole Road';
+      document.getElementById('addr-display').textContent = '📍 ' + addr;
+      document.getElementById('addr-eta').textContent = 'Estimated: 25–35 mins';
+      document.getElementById('addr-input-field').value = addr;
+      showToast('Location set via GPS');
+    }, 700);
+  }
+
+  function placeOrder() {
+    if (cart.length === 0) { showToast('Add items to your cart first!'); return; }
+    const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const pts = Math.floor(total / 5);
+    const isDelivery = document.getElementById('btn-delivery').classList.contains('active');
+    const addr = document.getElementById('addr-display') ? document.getElementById('addr-display').textContent : '';
+    if (isDelivery && (!addr || addr === 'Enter an address above')) {
+      showToast('Please set a delivery address'); return;
+    }
+    // Update tracking screen summary
+    const names = cart.map(i => i.name).join(' · ');
+    document.getElementById('track-order-items').textContent = names;
+    document.getElementById('track-total').textContent = total + ' ETB';
+    showToast('Order placed via Ride Ethiopia! 🛵 +' + pts + ' pts');
+    cart = [];
+    renderCart();
+    setTimeout(() => { showPage('track'); setActivePill(document.querySelector('.pill:last-child')); }, 900);
+  }
+
+  // ---- LOYALTY ----
+  function redeemReward(name, pts) {
+    showToast(name + ' redeemed! −' + pts + ' pts');
+  }
+
+  // ---- RESERVATIONS ----
+  function changeGuests(delta) {
+    guests = Math.max(1, Math.min(10, guests + delta));
+    document.getElementById('guests-num').textContent = guests;
+  }
+  function selDate(el) {
+    el.closest('.date-slots').querySelectorAll('.date-slot').forEach(d => d.classList.remove('sel'));
+    el.classList.add('sel');
+  }
+  function selTime(el) {
+    if (el.classList.contains('unavail')) return;
+    el.closest('.time-slots').querySelectorAll('.time-slot').forEach(t => t.classList.remove('sel'));
+    el.classList.add('sel');
+  }
+  function confirmReserve() {
+    const selD = document.querySelector('#page-reserve .date-slot.sel');
+    const selT = document.querySelector('#page-reserve .time-slot.sel');
+    const date = selD ? selD.querySelector('.date-day').textContent + ' ' + selD.querySelector('.date-num').textContent : 'your date';
+    const time = selT ? selT.textContent : 'your time';
+    showToast('Reserved for ' + guests + ' on ' + date + ' at ' + time + ' ✓');
+  }
+
+  // ---- CHAT ----
+  const botReplies = {
+    "what's your bestseller?": "Our Ethiopian Blend is always the top pick — single-origin medium roast with fruity &amp; floral notes. Just 85 ETB. ☕",
+    "check my rewards": "You have 1,240 points — Gold tier! You're only 260 pts from Platinum. Tap Rewards to redeem a free coffee now!",
+    "book a table for 2": "Head to the Reserve tab — Tuesday the 15th at 10 AM looks great. I can also note any special requests!",
+    "today's specials?": "Today we have the Honey Latte (95 ETB, seasonal) and fresh-baked butter croissants. Don't miss them! 🥐",
+    "track my order": "Your last order is on the way! Estimated arrival: 8 minutes. Driver: Dawit B. 🛵"
+  };
+
+  function sendChat(text) {
+    addMsg(text, 'user');
+    showTyping();
+    setTimeout(() => {
+      removeTyping();
+      const key = text.toLowerCase().replace(/[?!.]/g,'').trim();
+      const reply = botReplies[key] || "Great question! Let me check that for you. Is there anything else I can help with today?";
+      addMsg(reply, 'bot');
+    }, 900);
+  }
+
+  function sendChatInput() {
+    const inp = document.getElementById('chat-inp');
+    const val = inp.value.trim();
+    if (!val) return;
+    inp.value = '';
+    addMsg(val, 'user');
+    showTyping();
+    setTimeout(() => {
+      removeTyping();
+      addMsg("Thanks! I'm connecting you with the Birra's Brew team. Anything else I can help with? ☕", 'bot');
+    }, 1000);
+  }
+
+  function getTime() {
+    const now = new Date();
+    let h = now.getHours(), m = now.getMinutes();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return h + ':' + String(m).padStart(2,'0') + ' ' + ampm;
+  }
+
+  function addMsg(text, type) {
+    const msgs = document.getElementById('chat-msgs');
+    const div = document.createElement('div');
+    div.className = 'msg ' + type;
+    div.innerHTML = `<div class="msg-bubble">${text}</div><div class="msg-time">${getTime()}</div>`;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function showTyping() {
+    const msgs = document.getElementById('chat-msgs');
+    const div = document.createElement('div');
+    div.className = 'msg bot typing';
+    div.id = 'typing-indicator';
+    div.innerHTML = `<div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function removeTyping() {
+    const t = document.getElementById('typing-indicator');
+    if (t) t.remove();
+  }
+
+  // Init cart display
+  renderCart();
+
+  // ---- LIVE ETA COUNTDOWN ----
+  let etaMins = 6;
+  setInterval(() => {
+    const pill = document.querySelector('.eta-pill');
+    const bubble = document.querySelector('.driver-bubble');
+    if (etaMins > 1) {
+      etaMins--;
+      if (pill) pill.textContent = '🕐 ' + etaMins + ' min away';
+      if (bubble) bubble.textContent = 'Dawit B. · ' + etaMins + ' min';
+    } else {
+      if (pill) pill.textContent = '✓ Arrived!';
+      if (bubble) bubble.textContent = 'Dawit B. · Here!';
+    }
+  }, 12000);
+</script>
+</body>
+</html>
